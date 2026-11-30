@@ -43,3 +43,26 @@ body{background:radial-gradient(ellipse at 50% 0,#25384b 0,#101722 60%);min-heig
 .game.in-title #pause{display:none!important}
 #bootStatus.boot-error{color:#ff9a91;max-width:540px;font-weight:700;line-height:1.5}
 .title-menu button:disabled{cursor:wait;opacity:.55}
+
+/* STEP 12.8: readable skill explanations, even during input lock. */
+#upgradePanel .upgrade-card{gap:7px;overflow-wrap:anywhere;white-space:normal}
+#upgradePanel .upgrade-card b{font-size:16px;line-height:1.35;color:#f1f5f9}
+#upgradePanel .skill-effect{display:block;width:100%;box-sizing:border-box;background:#122333;border-radius:6px;padding:6px 8px;font-size:14px;line-height:1.5;font-weight:800;color:#f1f5f9}
+#upgradePanel .skill-detail,#upgradePanel .skill-cost,#upgradePanel .skill-use{display:block;font-size:13px;line-height:1.55;color:#dce8f4}
+#upgradePanel .skill-cost{color:#ffd28a}#upgradePanel .skill-use{color:#91e4e4}#upgradePanel .skill-note{font-size:11px;line-height:1.45;color:#aebfd1}
+#upgradePanel .reward-heal .skill-effect{color:#9bdc9a}#upgradePanel .reward-special .skill-effect{color:#dcc7ff}
+#upgradePanel .upgrade-card:disabled .skill-detail{color:#c1d0df}#upgradePanel .reward-confirm .skill-effect{max-width:100%}
+#upgradePanel .reward-confirm{gap:8px}#upgradePanel .recipe-grid .upgrade-card{padding:10px}
+@media(max-width:650px){#upgradePanel .upgrade-grid:not(.shop-grid){grid-template-columns:1fr}#upgradePanel .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#upgradePanel .upgrade-card b{font-size:14px}#upgradePanel .skill-effect{font-size:13px}#upgradePanel .skill-detail,#upgradePanel .skill-cost,#upgradePanel .skill-use{font-size:12px}}
+
+.stage-art-3{background:linear-gradient(145deg,#3d2922,#70503b)}
+@media(min-width:900px){.separate-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* STEP 12.10 — loadout */
+.loadout-section{padding:14px;border:1px solid #405164;border-radius:12px;background:#172536;display:grid;gap:9px}.loadout-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.loadout-head h2{font-size:17px;margin:0}.loadout-head span,.loadout-tip{font-size:12px;color:#B9C8D9;margin:0}.loadout-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.loadout-card{min-height:88px!important;gap:4px!important;padding:10px!important;border-left:4px solid var(--seed-color)!important;text-align:left}.loadout-card b,.loadout-dir{color:var(--seed-color);font-weight:800}.loadout-card.selected{outline:2px solid #71D6DA;outline-offset:1px}.loadout-card:disabled{opacity:.78}.loadout-picker{display:grid;gap:9px;padding:12px;border:1px solid #71D6DA;background:#101c2b;border-radius:8px}.loadout-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.loadout-picker>.reward-choice{justify-self:start}.loadout-card em{font-size:11px!important}.loadout-card span{font-size:12px!important}@media(max-width:650px){.loadout-grid,.loadout-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* STEP 12.11: compact controller label preference in title menu. */
+#titlePadStyle{padding:9px 15px;font-size:14px;background:#1e2c3c}#padStyleValue{font-size:12px;letter-spacing:0;color:#a8e6e9}#titlePadStyle.selected{outline:3px solid #f1f5f9;outline-offset:3px}
+
+/* STEP 12.13: citrus recipe reference */
+.guide-citrus{margin:12px 0;padding:12px;border:1px solid #536579;border-radius:10px;background:#192a38}.guide-citrus h4{margin:0 0 6px;color:#ffce8a}.guide-citrus p{margin:5px 0 10px;color:#cbd5e1;font-size:13px}.citrus-recipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}.citrus-recipes article{display:flex;flex-direction:column;gap:5px;border:1px solid #536579;border-left:3px solid #ffaa55;border-radius:7px;padding:10px;background:#263649}.citrus-recipes b{color:#ffce8a;font-size:14px}.citrus-recipes span{color:#f1f5f9;font-size:13px}.citrus-recipes small{color:#cbd5e1;font-size:12px}

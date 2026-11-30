@@ -76,3 +76,41 @@ class WingBoss {
  if(e.hp>0){ctx.translate(e.x,e.y);ctx.fillStyle=e.hit?'#FFFFFF':this.phase===1?'#86D7D1':'#D9A1ED';ctx.beginPath();ctx.moveTo(-60,35);ctx.lineTo(-60,0);ctx.lineTo(-52,65);ctx.lineTo(-32,72);ctx.lineTo(0,88);ctx.lineTo(32,72);ctx.lineTo(52,65);ctx.lineTo(60,0);ctx.lineTo(60,35);ctx.lineTo(0,8);ctx.closePath();ctx.fill();ctx.strokeStyle='#E5FFF6';ctx.stroke();ctx.fillStyle='#18363F';ctx.fillRect(-26,34,15,10);ctx.fillRect(11,34,15,10);ctx.fillStyle='#E6FFF7';ctx.textAlign='center';ctx.font='bold 16px system-ui';ctx.fillText(warn?({fan:'風弾予告！',sweep:'低空突進予告！',rain:'落風予告！'}[this.attack]):this.flash>0?'PHASE 2':this.spec.name,0,-18);ctx.translate(-e.x,-e.y);}
  for(const s of this.shots){ctx.fillStyle='#B1F5E9';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#FFFFFF';ctx.stroke();}ctx.restore();}
 }
+
+// Stage 3: stationary artillery boss. Each danger area is shown before damage.
+const ROCK_BOSS=Object.freeze({name:'岩殻の砲獣（仮）',hp:1400,w:132,h:108,damage:38,gold:220,clearGold:120,foodRespawn:6.5,phaseAt:.5});
+const ROCK_ATTACKS=Object.freeze({mortar:'迫撃砲',beam:'水平砲撃',wall:'弾幕の壁'});
+class RockBoss {
+ constructor(){this.spec=ROCK_BOSS;this.body={type:'boss',x:1060,y:CONFIG.ground-108,w:132,h:108,hp:1400,hit:0,carried:null};this.phase=1;this.state='rest';this.timer=1.6;this.pattern=0;this.attack=null;this.shots=[];this.zones=[];this.walls=[];this.flash=0;this.elapsed=0;this.beamY=0;this.gapY=0;this.secondGapY=0;this.wallSecond=false;}
+ next(p){const seq=this.phase===1?['mortar','beam','wall']:['wall','mortar','beam'];this.attack=seq[this.pattern++%3];this.state='warn';this.timer=this.attack==='wall'?1.3:this.phase===1?1.1:.95;this.elapsed=0;this.zones=[];this.wallSecond=false;
+  const y=p.y+CONFIG.player.height/2;this.beamY=y;this.gapY=y>490?545:420;this.secondGapY=this.gapY===545?420:545;
+  if(this.attack==='mortar'){const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));this.zones.push({x:clamp(p.x,0,CONFIG.width),y:clamp(y,80,CONFIG.ground),r:90,delay:.7,hit:false});if(this.phase===2){const dx=p.x>CONFIG.width/2?-180:180;this.zones.push({x:clamp(p.x+dx,0,CONFIG.width),y:clamp(y-50,80,CONFIG.ground),r:90,delay:1.15,hit:false});}}
+ }
+ wall(gapY){this.walls.push({x:CONFIG.width+24,gapY,gap:190,w:36,speed:this.phase===1?390:470,hit:false});}
+ overlapsRect(p,x,y,w,h){return p.x+CONFIG.player.width/2>x&&p.x-CONFIG.player.width/2<x+w&&p.y+CONFIG.player.height>y&&p.y<y+h;}
+ overlapsCircle(p,z){const x=Math.max(p.x-CONFIG.player.width/2,Math.min(z.x,p.x+CONFIG.player.width/2));const y=Math.max(p.y,Math.min(z.y,p.y+CONFIG.player.height));return (x-z.x)**2+(y-z.y)**2<z.r*z.r;}
+ update(dt,p,c,say){const e=this.body;if(e.hp<=0)return;e.hit=Math.max(0,e.hit-dt);this.flash=Math.max(0,this.flash-dt);
+  if(this.phase===1&&e.hp<=this.spec.hp*this.spec.phaseAt){this.phase=2;this.state='rest';this.timer=1.3;this.attack=null;this.pattern=0;this.zones=[];this.walls=[];this.flash=1.3;say('PHASE 2！ 砲撃が激化！');return;}
+  this.timer-=dt;
+  if(this.state==='rest'&&this.timer<=0)this.next(p);
+  else if(this.state==='warn'&&this.timer<=0){this.state='attack';this.elapsed=0;this.timer=this.attack==='mortar'?(this.phase===1?1.02:1.47):this.attack==='beam'?.42:this.phase===1?3.5:4.15;if(this.attack==='wall')this.wall(this.gapY);}
+  if(this.state==='attack'){
+   this.elapsed+=dt;
+   if(this.attack==='mortar'){for(const z of this.zones){if(!z.hit&&this.elapsed>=z.delay){z.hit=true;if(this.overlapsCircle(p,z))c.hurt(p,this.phase===1?36:44,say);}}}
+   else if(this.attack==='beam'){const h=this.phase===1?70:96;if(this.overlapsRect(p,0,this.beamY-h/2,CONFIG.width,h))c.hurt(p,this.phase===1?30:38,say);}
+   else if(this.attack==='wall'&&this.phase===2&&!this.wallSecond&&this.elapsed>=1.2){this.wallSecond=true;this.wall(this.secondGapY);}
+   if(this.timer<=0){this.state='rest';this.timer=this.phase===1?.95:.65;this.attack=null;this.zones=[];}
+  }
+  for(const w of this.walls){w.x-=w.speed*dt;const top=w.gapY-w.gap/2,bottom=w.gapY+w.gap/2;const hit=this.overlapsRect(p,w.x-w.w/2,80,w.w,Math.max(0,top-80))||this.overlapsRect(p,w.x-w.w/2,bottom,w.w,Math.max(0,CONFIG.ground-bottom));if(hit&&!w.hit&&c.hurt(p,this.phase===1?28:34,say))w.hit=true;}
+  this.walls=this.walls.filter(w=>w.x+w.w/2>0);
+ }
+ drawCircle(ctx,z,active){const age=this.elapsed-z.delay;if(active&&age>.32)return;const burst=active&&age>=0;ctx.save();ctx.lineWidth=burst?5:3;ctx.strokeStyle=burst?'#FFF1C5':'#FFB85E';ctx.fillStyle=burst?'#FF874C99':'#FFAA5529';ctx.setLineDash(burst?[]:[9,6]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(z.x-12,z.y);ctx.lineTo(z.x+12,z.y);ctx.moveTo(z.x,z.y-12);ctx.lineTo(z.x,z.y+12);ctx.stroke();if(burst){ctx.fillStyle='#FFE1A3';ctx.beginPath();ctx.arc(z.x,z.y,z.r*(.2+.55*Math.min(1,age/.32)),0,Math.PI*2);ctx.fill();}else if(active){const t=Math.max(0,Math.min(1,this.elapsed/z.delay)),x=this.body.x+(z.x-this.body.x)*t,y=this.body.y+34+(z.y-this.body.y-34)*t-190*Math.sin(Math.PI*t);ctx.fillStyle='#FFF1C5';ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ drawWall(ctx,x,gapY,preview=false){const top=gapY-95,bottom=gapY+95,w=preview?50:36;ctx.save();ctx.lineWidth=3;ctx.strokeStyle=preview?'#FFD28A':'#FFF0B8';ctx.fillStyle=preview?'#FFAA5538':'#F5844CD9';if(preview)ctx.setLineDash([9,6]);for(const [y,h] of [[80,Math.max(0,top-80)],[bottom,Math.max(0,CONFIG.ground-bottom)]])if(h>0){ctx.fillRect(x-w/2,y,w,h);ctx.strokeRect(x-w/2,y,w,h);if(!preview){ctx.fillStyle='#FFD28A';for(let yy=y+8;yy<y+h-4;yy+=24){ctx.fillRect(x-w/2+5,yy,w-10,5);}ctx.fillStyle='#F5844CD9';}}ctx.setLineDash([]);ctx.strokeStyle='#9BDC9A';ctx.beginPath();ctx.moveTo(x-w/2-7,top);ctx.lineTo(x+w/2+7,top);ctx.moveTo(x-w/2-7,Math.min(bottom,CONFIG.ground));ctx.lineTo(x+w/2+7,Math.min(bottom,CONFIG.ground));ctx.stroke();ctx.restore();}
+ draw(ctx){const e=this.body,warn=this.state==='warn',active=this.state==='attack';ctx.save();ctx.lineWidth=3;
+  if(this.attack==='mortar'&&(warn||active))for(const z of this.zones)this.drawCircle(ctx,z,active);
+  if(this.attack==='beam'&&(warn||active)){const h=this.phase===1?70:96,y=this.beamY-h/2;ctx.fillStyle=warn?'#FFAA5538':'#FF874CD9';ctx.fillRect(0,y,CONFIG.width,h);ctx.strokeStyle=warn?'#FFD28A':'#FFF0B8';ctx.setLineDash(warn?[10,7]:[]);ctx.strokeRect(0,y,CONFIG.width,h);ctx.setLineDash([]);if(active){ctx.fillStyle='#FFE7AD';ctx.fillRect(0,this.beamY-7,CONFIG.width,14);}}
+  if(this.attack==='wall'&&(warn||(active&&this.phase===2&&!this.wallSecond))){const g=warn?this.gapY:this.secondGapY;this.drawWall(ctx,CONFIG.width-30,g,true);ctx.fillStyle='#9BDC9A';ctx.font='bold 16px system-ui';ctx.textAlign='right';ctx.fillText('← 安全な隙間',CONFIG.width-65,g);}
+  for(const w of this.walls)this.drawWall(ctx,w.x,w.gapY);
+  ctx.translate(e.x,e.y);ctx.fillStyle=e.hit?'#FFF1D9':this.phase===1?'#B68B64':'#D96C48';ctx.beginPath();ctx.moveTo(-66,108);ctx.lineTo(-66,42);ctx.lineTo(-44,9);ctx.lineTo(0,0);ctx.lineTo(44,9);ctx.lineTo(66,42);ctx.lineTo(66,108);ctx.closePath();ctx.fill();ctx.strokeStyle='#FFE0AD';ctx.stroke();ctx.fillStyle='#624439';ctx.fillRect(-38,38,76,28);ctx.fillStyle='#FFD28A';ctx.fillRect(-20,44,40,15);ctx.fillStyle='#38281F';ctx.fillRect(-28,76,13,10);ctx.fillRect(15,76,13,10);ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#FFE0AD';ctx.fillText(warn?ROCK_ATTACKS[this.attack]+'予告！':active?ROCK_ATTACKS[this.attack]:this.flash>0?'PHASE 2':this.spec.name,0,-16);ctx.restore();
+ }
+}

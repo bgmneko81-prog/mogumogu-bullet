@@ -5,8 +5,12 @@ const FOODS = Object.freeze([
   {name:'スイカ',label:'散弾',color:'#D77575',ammo:6,weight:1,heal:10,damage:6,cooldown:0.5,speed:650,life:0.65,spread:[-0.16,-0.08,0,0.08,0.16],radius:5,bounces:0},
   {name:'ブドウ',label:'連射・貫通弾',color:'#A98BD0',ammo:12,weight:1,heal:5,damage:4,cooldown:0.15,speed:790,life:0.85,spread:[0],radius:4,bounces:0,maxHits:3},
   {name:'モモ',label:'重量弾',color:'#E4A18F',ammo:3,weight:2,heal:20,damage:30,cooldown:1,speed:480,life:1.25,spread:[0],radius:11,bounces:0},
-  {name:'カボチャ',label:'跳弾',color:'#EFB94F',ammo:5,weight:1,heal:15,damage:12,cooldown:0.6,speed:630,life:2.4,spread:[0],radius:7,bounces:3,repeatHitDelay:0.2}
+  {name:'カボチャ',label:'跳弾',color:'#EFB94F',ammo:5,weight:1,heal:15,damage:12,cooldown:0.6,speed:630,life:2.4,spread:[0],radius:7,bounces:3,repeatHitDelay:0.2},
+  {name:'ミカン',label:'追尾弾',color:'#FFAA55',ammo:6,weight:1,heal:12,damage:14,cooldown:.55,speed:570,life:1.55,spread:[0],radius:7,bounces:0,homing:3.5}
 ]);
+const COMBO_SOURCE=FOODS.length;
+const DEFAULT_LOADOUT=Object.freeze([0,1,2,3]);
+const validLoadout=(ids,unlocked=1)=>Array.isArray(ids)&&ids.length===4&&new Set(ids).size===4&&ids.every(i=>Number.isInteger(i)&&i>=0&&i<(unlocked>=3?FOODS.length:4));
 
 // STEP 08.1: grape has a shorter warmup and efficient fire from the first shot.
 const STANDARD_CHARGE_HOLD = 0.8;
@@ -17,7 +21,8 @@ const ENEMY_TYPES = Object.freeze({
   chase:{name:'追跡型',hp:30,speed:100,damage:10,gold:5,drop:0.25,w:42,h:42,color:'#D77575'},
   flying:{name:'飛行型',hp:20,speed:140,damage:8,gold:8,drop:0.25,w:38,h:32,color:'#8EB7EF'},
   heavy:{name:'重装型',hp:120,speed:40,damage:20,gold:15,drop:0.50,w:64,h:58,color:'#C5A66E'},
-  thief:{name:'盗食型',hp:25,speed:180,damage:5,gold:10,drop:0.25,w:38,h:36,color:'#DA8DB2'}
+  thief:{name:'盗食型',hp:25,speed:180,damage:5,gold:10,drop:0.25,w:38,h:36,color:'#DA8DB2'},
+  gunner:{name:'砲撃型',hp:55,speed:65,damage:12,gold:14,drop:.35,w:48,h:48,color:'#FFAA55'}
 });
 const WAVES = Object.freeze([
   {counts:[5,0,0,0],bonusTime:60},
@@ -35,12 +40,17 @@ const RECIPES = Object.freeze([
  {id:'sk',name:'反射散弾',pair:[0,3],cost:[2,2],desc:'5方向・各弾3回反射',damage:9,spread:[-.35,-.17,0,.17,.35],speed:640,life:2.1,radius:6,bounces:3,color:'#F4B476',cooldown:1.6},
  {id:'gp',name:'貫通重量弾',pair:[1,2],cost:[3,1],desc:'55ダメージ・最大3体貫通',damage:55,spread:[0],speed:750,life:1.1,radius:11,maxHits:3,color:'#DAB8FA',cooldown:1.7},
  {id:'gk',name:'反射連弾',pair:[1,3],cost:[3,2],desc:'時間差で4連射・各弾3回反射',damage:10,spread:[0],burst:4,speed:770,life:2.2,radius:6,bounces:3,color:'#D9D18A',cooldown:1.5},
- {id:'pk',name:'炸裂重量弾',pair:[2,3],cost:[1,2],desc:'直撃42・周囲に24ダメージ',damage:42,spread:[0],speed:500,life:1.2,radius:13,blast:105,blastDamage:24,color:'#FFD18F',cooldown:1.8}
+ {id:'pk',name:'炸裂重量弾',pair:[2,3],cost:[1,2],desc:'直撃42・周囲に24ダメージ',damage:42,spread:[0],speed:500,life:1.2,radius:13,blast:105,blastDamage:24,color:'#FFD18F',cooldown:1.8},
+ {id:'so',name:'追尾散弾',pair:[0,4],cost:[2,2],desc:'5方向の追尾弾',damage:10,spread:[-.3,-.15,0,.15,.3],speed:600,life:1.3,radius:5,homing:3.5,color:'#FFB68A',cooldown:1.6},
+ {id:'go',name:'追尾連弾',pair:[1,4],cost:[3,2],desc:'時間差5連射・追尾',damage:12,spread:[0],burst:5,speed:650,life:1.5,radius:5,homing:3.5,color:'#E8B1EA',cooldown:1.6},
+ {id:'po',name:'追尾重量弾',pair:[2,4],cost:[1,2],desc:'高威力の追尾弾',damage:65,spread:[0],speed:480,life:1.8,radius:12,homing:3.0,color:'#FFD0A3',cooldown:1.8},
+ {id:'ko',name:'追尾跳弾',pair:[3,4],cost:[2,2],desc:'追尾・最大3回反射',damage:21,spread:[0],speed:640,life:2.4,radius:8,homing:2.2,bounces:3,color:'#FFDF7A',cooldown:1.8}
 ]);
 const recipeCost=r=>r.pair.map((i,j)=>FOODS[i].name+'×'+r.cost[j]).join(' + ');
 
 // Stage data is separate from permanent progression; Stage 1 retains its original tuning.
 const STAGES=Object.freeze([
  {id:1,name:'はじまりの森（仮）',bossName:'大樹の番人（仮）',waves:WAVES,platforms:CONFIG.platforms,slots:[{x:265,y:475},{x:640,y:335},{x:1015,y:475},{x:450,y:640},{x:830,y:640}],spawnInterval:1.6,maxAlive:7},
- {id:2,name:'風渡りの樹海（仮）',bossName:'疾風の翼獣（仮）',waves:[{counts:[5,3,0,0],bonusTime:75},{counts:[6,5,1,0],bonusTime:90},{counts:[7,6,2,1],bonusTime:105},{counts:[8,7,3,2],bonusTime:120},{counts:[9,9,4,3],bonusTime:135}],platforms:[{x:230,y:470,w:260,h:16},{x:510,y:350,w:260,h:16},{x:790,y:470,w:260,h:16},{x:510,y:570,w:260,h:16}],slots:[{x:360,y:470},{x:640,y:350},{x:920,y:470},{x:450,y:640},{x:830,y:640},{x:640,y:570}],spawnInterval:1.45,maxAlive:8}
+ {id:2,name:'風渡りの樹海（仮）',bossName:'疾風の翼獣（仮）',waves:[{counts:[5,3,0,0],bonusTime:75},{counts:[6,5,1,0],bonusTime:90},{counts:[7,6,2,1],bonusTime:105},{counts:[8,7,3,2],bonusTime:120},{counts:[9,9,4,3],bonusTime:135}],platforms:[{x:230,y:470,w:260,h:16},{x:510,y:350,w:260,h:16},{x:790,y:470,w:260,h:16},{x:510,y:570,w:260,h:16}],slots:[{x:360,y:470},{x:640,y:350},{x:920,y:470},{x:450,y:640},{x:830,y:640},{x:640,y:570}],spawnInterval:1.45,maxAlive:8},
+ {id:3,name:'夕焼けの岩窟（仮）',bossName:'岩殻の砲獣（仮）',waves:[{counts:[5,3,1,0,3],bonusTime:85},{counts:[6,4,2,1,4],bonusTime:100},{counts:[7,5,3,1,5],bonusTime:115},{counts:[8,6,3,2,6],bonusTime:130},{counts:[9,6,4,3,7],bonusTime:145}],platforms:[{x:100,y:545,w:270,h:16},{x:370,y:420,w:250,h:16},{x:660,y:420,w:250,h:16},{x:910,y:545,w:270,h:16},{x:510,y:300,w:260,h:16}],slots:[{x:235,y:545},{x:495,y:420},{x:785,y:420},{x:450,y:640},{x:830,y:640},{x:640,y:300},{x:1045,y:545}],spawnInterval:1.35,maxAlive:9}
 ]);
