@@ -42,5 +42,5 @@ const recipeCost=r=>r.pair.map((i,j)=>FOODS[i].name+'×'+r.cost[j]).join(' + ');
 // Stage data is separate from permanent progression; Stage 1 retains its original tuning.
 const STAGES=Object.freeze([
  {id:1,name:'はじまりの森（仮）',bossName:'大樹の番人（仮）',waves:WAVES,platforms:CONFIG.platforms,slots:[{x:265,y:475},{x:640,y:335},{x:1015,y:475},{x:450,y:640},{x:830,y:640}],spawnInterval:1.6,maxAlive:7},
- {id:2,name:'風渡りの樹海（仮）',bossName:'疾風の翼獣（仮）',waves:[{counts:[5,3,0,0],bonusTime:75},{counts:[6,5,1,0],bonusTime:90},{counts:[7,6,2,1],bonusTime:105},{counts:[8,7,3,2],bonusTime:120},{counts:[9,9,4,3],bonusTime:135}],platforms:[{x:100,y:490,w:300,h:16},{x:480,y:350,w:320,h:16},{x:880,y:450,w:300,h:16}],slots:[{x:250,y:490},{x:640,y:350},{x:1030,y:450},{x:450,y:640},{x:830,y:640}],spawnInterval:1.45,maxAlive:8}
+ {id:2,name:'風渡りの樹海（仮）',bossName:'疾風の翼獣（仮）',waves:[{counts:[5,3,0,0],bonusTime:75},{counts:[6,5,1,0],bonusTime:90},{counts:[7,6,2,1],bonusTime:105},{counts:[8,7,3,2],bonusTime:120},{counts:[9,9,4,3],bonusTime:135}],platforms:[{x:230,y:470,w:260,h:16},{x:510,y:350,w:260,h:16},{x:790,y:470,w:260,h:16},{x:510,y:570,w:260,h:16}],slots:[{x:360,y:470},{x:640,y:350},{x:920,y:470},{x:450,y:640},{x:830,y:640},{x:640,y:570}],spawnInterval:1.45,maxAlive:8}
 ]);
