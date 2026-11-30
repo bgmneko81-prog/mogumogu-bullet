@@ -37,8 +37,9 @@ const PERMANENT=Object.freeze([
  {id:'fire',name:'速射',desc:'発射速度',amount:5,unit:'%',price:400,apply:(p,n)=>p.fireRate+=.05*n}
 ]);
 class PermanentShop {
- constructor(){this.key='mogumogu-bullet-profile-v1';this.gold=0;this.levels=Object.fromEntries(PERMANENT.map(x=>[x.id,0]));this.persist=true;try{const raw=localStorage.getItem(this.key);if(raw){const data=JSON.parse(raw);if(Number.isSafeInteger(data.gold)&&data.gold>=0)this.gold=data.gold;for(const item of PERMANENT){const n=data.levels?.[item.id];if(Number.isSafeInteger(n)&&n>=0&&n<=Math.floor(Number.MAX_SAFE_INTEGER/item.amount))this.levels[item.id]=n;else if(Array.isArray(data.owned)&&data.owned.includes(item.id))this.levels[item.id]=1;}}this.save();}catch(e){this.persist=false;}}
- save(){try{localStorage.setItem(this.key,JSON.stringify({gold:this.gold,levels:this.levels}));this.persist=true;}catch(e){this.persist=false;}}
+ constructor(){this.key='mogumogu-bullet-profile-v1';this.gold=0;this.unlockedStage=1;this.levels=Object.fromEntries(PERMANENT.map(x=>[x.id,0]));this.persist=true;try{const raw=localStorage.getItem(this.key);if(raw){const data=JSON.parse(raw);if(data.unlockedStage===2)this.unlockedStage=2;if(Number.isSafeInteger(data.gold)&&data.gold>=0)this.gold=data.gold;for(const item of PERMANENT){const n=data.levels?.[item.id];if(Number.isSafeInteger(n)&&n>=0&&n<=Math.floor(Number.MAX_SAFE_INTEGER/item.amount))this.levels[item.id]=n;else if(Array.isArray(data.owned)&&data.owned.includes(item.id))this.levels[item.id]=1;}}this.save();}catch(e){this.persist=false;}}
+ save(){try{localStorage.setItem(this.key,JSON.stringify({gold:this.gold,levels:this.levels,unlockedStage:this.unlockedStage}));this.persist=true;}catch(e){this.persist=false;}}
+ unlockStage2(){if(this.unlockedStage<2){this.unlockedStage=2;this.save();return true;}return false;}
  level(id){return this.levels[id]??0;}
  get totalLevel(){return Object.values(this.levels).reduce((sum,n)=>sum+n,0);}
  price(i){const s=PERMANENT[i];if(!s)return Infinity;const cost=s.price+(s.price/2)*this.level(s.id);return Number.isSafeInteger(cost)?cost:Infinity;}
