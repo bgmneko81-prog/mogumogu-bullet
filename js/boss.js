@@ -1,10 +1,10 @@
 'use strict';
 // Prototype boss: normal seed collision is shared with the regular enemies.
-const BOSS = Object.freeze({name:'大樹の番人（仮）',hp:800,w:110,h:118,damage:22,gold:100,clearGold:50,phaseAt:.5});
+const BOSS = Object.freeze({name:'大樹の番人（仮）',hp:800,w:110,h:118,damage:30,gold:100,clearGold:50,phaseAt:.5,foodRespawn:6});
 const BOSS_TUNING = Object.freeze({
-  1:{warn:1.05,rest:1.0,rushSpeed:700,rushTime:1.45,shotSpeed:380,shotDamage:14},
-  2:{warn:.75,rest:.55,rushSpeed:950,rushTime:1.35,shotSpeed:480,shotDamage:18},
-  stompHalfWidth:135,stompHeight:135,stompDamage:26,secondVolleyDelay:.42
+  1:{warn:1.05,rest:1.0,rushSpeed:700,rushTime:1.45,shotSpeed:380,shotDamage:20},
+  2:{warn:.75,rest:.55,rushSpeed:950,rushTime:1.35,shotSpeed:480,shotDamage:25},
+  stompHalfWidth:135,stompHeight:135,stompDamage:35,secondVolleyDelay:.42
 });
 class BossBattle {
  constructor(){this.body={type:'boss',x:1080,y:CONFIG.ground-BOSS.h,w:BOSS.w,h:BOSS.h,hp:BOSS.hp,hit:0,carried:null};this.phase=1;this.state='rest';this.timer=1.5;this.pattern=0;this.attack=null;this.targetX=0;this.targetY=0;this.dir=-1;this.shots=[];this.flash=0;this.stompHit=false;this.secondVolley=false;}
