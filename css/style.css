@@ -7,3 +7,7 @@
 .overlay.result-screen{overflow:auto;justify-content:safe center;padding:12px;gap:9px}.overlay.result-screen>*{flex-shrink:0}.overlay.result-screen #waveSummary{width:min(830px,96%);font-size:clamp(9px,1.25vw,14px);line-height:1.7;text-align:left;padding:12px 18px}.overlay.result-screen #pauseHint{text-align:center;font-size:11px}
 
 .shop-balance{font-size:18px;font-weight:bold;color:#EFB94F}.save-warning{font-size:12px;color:#FFD18F}.overlay.upgrading .shop-grid .upgrade-card{min-height:82px}
+
+.reward-confirm{display:grid;gap:5px;padding:10px 12px;border:1px solid #71d6da;border-radius:6px;background:#253344}.reward-confirm>span{font-size:12px;color:var(--muted)}.reward-confirm-buttons{display:flex;justify-content:flex-end;gap:8px}.reward-choice{min-width:100px}.reward-choice.accept{color:#a8e59b}.reward-choice.selected{outline:2px solid #71d6da;outline-offset:-2px;background:#30495b}.reward-choice:disabled{opacity:.45;cursor:default}
+
+.shop-reset-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:7px}.shop-reset-button,.reset-danger{color:#FFD18F;border-color:#9D7550}.shop-reset-confirm{border-color:#D98A66}.shop-reset-button:disabled{opacity:.45;cursor:default}

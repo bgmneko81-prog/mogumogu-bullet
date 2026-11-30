@@ -44,6 +44,9 @@ class PermanentShop {
  price(i){const s=PERMANENT[i];if(!s)return Infinity;const cost=s.price+(s.price/2)*this.level(s.id);return Number.isSafeInteger(cost)?cost:Infinity;}
  canBuy(i){const s=PERMANENT[i];return !!s&&this.level(s.id)<Math.floor(Number.MAX_SAFE_INTEGER/s.amount)&&this.gold>=this.price(i);}
  buy(i){if(!this.canBuy(i))return false;const s=PERMANENT[i];this.gold-=this.price(i);this.levels[s.id]++;this.save();return true;}
+ // Refund every historical purchase at the existing linear price schedule.
+ get refund(){let total=0n;for(const item of PERMANENT){const n=BigInt(this.level(item.id));total+=BigInt(item.price)*n*(n+3n)/4n;}return total<=BigInt(Number.MAX_SAFE_INTEGER-this.gold)?Number(total):null;}
+ resetPurchases(){const refund=this.refund;if(!this.totalLevel||refund===null)return false;this.gold+=refund;for(const item of PERMANENT)this.levels[item.id]=0;this.save();return true;}
  deposit(gold){if(Number.isSafeInteger(gold)&&gold>=0){this.gold=Math.min(Number.MAX_SAFE_INTEGER,this.gold+gold);this.save();}}
  apply(p){for(const item of PERMANENT)item.apply(p,this.level(item.id));}
 }
