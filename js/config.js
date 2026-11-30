@@ -6,7 +6,7 @@ const FOODS = Object.freeze([
   {name:'ブドウ',label:'連射・貫通弾',color:'#A98BD0',ammo:12,weight:1,heal:5,damage:4,cooldown:0.15,speed:790,life:0.85,spread:[0],radius:4,bounces:0,maxHits:3},
   {name:'モモ',label:'重量弾',color:'#E4A18F',ammo:3,weight:2,heal:20,damage:30,cooldown:1,speed:480,life:1.25,spread:[0],radius:11,bounces:0},
   {name:'カボチャ',label:'跳弾',color:'#EFB94F',ammo:5,weight:1,heal:15,damage:12,cooldown:0.6,speed:630,life:2.4,spread:[0],radius:7,bounces:3,repeatHitDelay:0.2},
-  {name:'ミカン',label:'追尾弾',color:'#FFAA55',ammo:6,weight:1,heal:12,damage:14,cooldown:.55,speed:570,life:1.55,spread:[0],radius:7,bounces:0,homing:3.5}
+  {name:'ミカン',label:'追尾弾',color:'#FFAA55',ammo:6,weight:1,heal:18,damage:14,cooldown:.55,speed:570,life:1.55,spread:[0],radius:7,bounces:0,homing:3.5}
 ]);
 const COMBO_SOURCE=FOODS.length;
 const DEFAULT_LOADOUT=Object.freeze([0,1,2,3]);
