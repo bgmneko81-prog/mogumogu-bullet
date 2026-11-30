@@ -43,7 +43,9 @@ function rewardInfo(item,p){const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,
  if(item.id==='charge')return {effect:'射撃操作と武器性能が変化',detail:'ブドウ以外：短押しで通常弾、0.8秒長押しして離すと威力2.5倍（種2個）。',cost:'ブドウ：長押し連射。最初から種1個で2発、0.3秒で速射・最大5体貫通。',use:'RT / J · ブドウ以外は自動連射なし',note:'この挑戦中のみ有効'};
  return {effect:item.desc};}
 class UpgradeSession {
- constructor(player,combat){this.player=player;this.combat=combat;this.reward=null;const stat=pickOne(UPGRADES);const special=SPECIALS.filter(x=>x.available(player));const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);const intro= combat.wave===0&&player.foodIds.includes(4)?special.filter(x=>citrus.includes(x.id)):[];const pool=intro.length?intro:special;this.rewards=[stat,pickOne(pool.length?pool:UPGRADES.filter(x=>x!==stat)),RECOVERY];this.info=this.rewards.map(item=>rewardInfo(item,player));}
+ constructor(player,combat){this.player=player;this.combat=combat;this.reward=null;this.generate();}
+ generate(previous=[]){const player=this.player,combat=this.combat;const special=SPECIALS.filter(x=>x.available(player));const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);const intro=combat.wave===0&&player.foodIds.includes(4)?special.filter(x=>citrus.includes(x.id)):[];const pool=intro.length?intro:special;const fresh=UPGRADES.filter(x=>!previous.includes(x));const stat=pickOne(fresh.length?fresh:UPGRADES);const second=pool.length?pool:UPGRADES.filter(x=>x!==stat);const alternatives=second.filter(x=>!previous.includes(x));this.rewards=[stat,pickOne(alternatives.length?alternatives:second),RECOVERY];this.info=this.rewards.map(item=>rewardInfo(item,player));}
+ reroll(){if(this.reward!==null)return false;this.generate(this.rewards);return true;}
  choose(i){if(this.reward!==null||!this.rewards[i])return false;this.reward=i;this.rewards[i].apply(this.player);return true;}
 }
 // STEP 10.1: permanent, repeatable upgrade levels. Each level adds the base effect.
