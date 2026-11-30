@@ -15,7 +15,7 @@ const SPECIALS = Object.freeze([
  {id:'double',name:'二段ジャンプ',desc:'空中で1回追加ジャンプ',available:p=>!p.skills.has('double'),apply:p=>p.skills.add('double')},
  {id:'dash',name:'ダッシュ',desc:'Shift / L3：高速移動・再使用1.4秒',available:p=>!p.skills.has('dash'),apply:p=>p.skills.add('dash')},
  {id:'invDash',name:'無敵ダッシュ',desc:'ダッシュ中の接触ダメージ無効',available:p=>p.skills.has('dash')&&!p.skills.has('invDash'),apply:p=>p.skills.add('invDash')},
- {id:'charge',name:'チャージショット',desc:'RT / J射撃が変化：ブドウは初弾から種1個で2発・0.3秒で速射と5体貫通。他の種は短押し通常／0.8秒長押し→離すと種2発・威力2.5倍',available:p=>!p.skills.has('charge'),apply:p=>p.skills.add('charge')}
+ {id:'charge',name:'チャージショット',desc:'RT / J射撃が変化：ブドウは初弾から種1個で2発・0.3秒で速射と5体貫通。ミカンは0.8秒長押し→離すと種2個で執着追尾弾（最大3回命中）。他3種は種2個・威力2.5倍',available:p=>!p.skills.has('charge'),apply:p=>p.skills.add('charge')}
 ]);
 function pickOne(a){return a[Math.floor(Math.random()*a.length)];}
 function pickDistinct(a,n){const pool=[...a],out=[];while(pool.length&&out.length<n)out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);return out;}
@@ -40,7 +40,7 @@ function rewardInfo(item,p){const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,
  if(item.id==='double')return {effect:'空中でさらに1回ジャンプ',detail:'高い足場への移動や敵の回避に。着地で再使用可能。',use:'空中で X / Y または Space',note:'この挑戦中のみ有効'};
  if(item.id==='dash')return {effect:'0.2秒間、高速で移動',detail:'敵から離れる・果物を取りに行くときに。ダッシュ単体には無敵効果なし。',use:'L3 / Shift · 再使用 1.4秒',note:'この挑戦中のみ有効'};
  if(item.id==='invDash')return {effect:'ダッシュ中は被ダメージ無効',detail:'敵や攻撃をすり抜けて回避できる。通常移動中は無敵にならない。',use:'L3 / Shift · ダッシュの派生',note:'この挑戦中のみ有効'};
- if(item.id==='charge')return {effect:'射撃操作と武器性能が変化',detail:'ブドウ以外：短押しで通常弾、0.8秒長押しして離すと威力2.5倍（種2個）。',cost:'ブドウ：長押し連射。最初から種1個で2発、0.3秒で速射・最大5体貫通。',use:'RT / J · ブドウ以外は自動連射なし',note:'この挑戦中のみ有効'};
+ if(item.id==='charge')return {effect:'射撃操作と武器性能が変化',detail:'スイカ・モモ・カボチャ：0.8秒長押し→離すと威力2.5倍。ミカン：執着追尾弾1発（1命中14・最大3回命中）。どちらも種2個。短押しは通常弾。',cost:'ブドウ：長押し連射。最初から種1個で2発、0.3秒で速射・最大5体貫通。',use:'RT / J · ブドウ以外は自動連射なし',note:'この挑戦中のみ有効'};
  return {effect:item.desc};}
 class UpgradeSession {
  constructor(player,combat){this.player=player;this.combat=combat;this.reward=null;this.generate();}

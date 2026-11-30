@@ -14,6 +14,8 @@ const validLoadout=(ids,unlocked=1)=>Array.isArray(ids)&&ids.length===4&&new Set
 
 // STEP 08.1: grape has a shorter warmup and efficient fire from the first shot.
 const STANDARD_CHARGE_HOLD = 0.8;
+// Citrus charge: one persistent homing shot, up to three separate impacts.
+const MIKAN_CHARGE = Object.freeze({...FOODS[4],spread:Object.freeze([0]),homing:8,life:4.5,maxHits:3,persistent:true,color:'#FFD18F'});
 const GRAPE_CHARGE = Object.freeze({hold:0.30,cooldown:0.10,maxHits:5,shotsPerSeed:2,color:'#DDBEFF'});
 
 // STEP 04: tuning data; spawn order is fixed, food drops remain random.
