@@ -15,8 +15,8 @@ class Input {
     window.addEventListener('keydown',e=>{if(this.configuring&&this.captureArmed&&!e.repeat){e.preventDefault();this.captureKey=e.code;}if(!this.configuring&&!this.rewardMenu&&(e.target instanceof HTMLButtonElement)&&['Space','Enter','Tab'].includes(e.code))return;if(this.known.has(e.code)||validBinding('keyboard',e.code)||this.configuring){if((this.configuring&&this.captureArmed)||e.code!=='Tab'||document.activeElement===document.getElementById('game'))e.preventDefault();if(!e.repeat)this.taps.add(e.code);this.keys.add(e.code);this.device='KEYBOARD';}});
     window.addEventListener('keyup',e=>this.keys.delete(e.code));window.addEventListener('blur',()=>{this.keys.clear();this.taps.clear()});
   }
-  saveStick(){try{localStorage.setItem(STICK_STORAGE,JSON.stringify({profile:this.stickProfile,aim:"legacy"}));return true;}catch(_){return false;}}
-  saveBindings(){try{localStorage.setItem(BIND_STORAGE,JSON.stringify(this.bindings));return true;}catch(_){return false;}}
+  saveStick(){if(this.saveAll)return this.saveAll();try{localStorage.setItem(STICK_STORAGE,JSON.stringify({profile:this.stickProfile,aim:"legacy"}));return true;}catch(_){return false;}}
+  saveBindings(){if(this.saveAll)return this.saveAll();try{localStorage.setItem(BIND_STORAGE,JSON.stringify(this.bindings));return true;}catch(_){return false;}}
   resetBindings(device,index){this.bindings[device]=bindingPreset(device,index);return this.saveBindings();}
   labels(device,id,style='xbox'){return this.bindings[device][id].map(c=>bindingName(device,c,style)).join(' / ')||'未設定';}
   poll(menu=false,dt=0,chargeUnlocked=false,stopped=false){const pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean);let pad=pads.find(p=>p.index===this.padIndex);this.lost=this.padWasConnected&&!pad;if(!pad)pad=pads.find(p=>p.buttons.some(b=>b.pressed)||p.axes.some(a=>Math.abs(a)>CONFIG.stickThreshold))||pads[0];this.pad=pad||null;this.padIndex=pad?.index??null;this.padWasConnected=!!pad;const detected=identifyPad(pad);if(detected)this.detectedPadStyle=detected;const switchMenu=(this.preferredPadStyle==='auto'?this.detectedPadStyle:this.preferredPadStyle)==='switch';
