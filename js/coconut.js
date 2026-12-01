@@ -1,12 +1,12 @@
 'use strict';
 // Independent LAB module. All state is run-local; never touches progression or storage.
-const shieldCap=p=>Math.round(p.maxHP*(BUILD_TUNING.shieldCap+p.shieldLevels.fortify*BUILD_TUNING.fortifyStep/100));
+const shieldCap=p=>Math.round(p.maxHP*(shieldCapRatio(p)));
 Combat.prototype.addShield=function(p,amount,barrier=null){
- amount=Math.max(0,Math.round(amount*(1+p.shieldLevels.shell*BUILD_TUNING.shellStep/100)*100)/100);if(!amount)return;
+ amount=Math.max(0,Math.round(amount*shieldGainFactor(p)*100)/100);if(!amount)return;
  const before=p.shield,cap=shieldCap(p);
  p.shield=Math.min(cap,barrier?Math.max(before,amount):before+amount);
  if(p.shield<=0)return;
- p.shieldTime=BUILD_TUNING.shieldDuration+p.shieldLevels.duration*BUILD_TUNING.durationStep;
+ p.shieldTime=shieldSeconds(p);
  if(barrier)p.retaliation={time:10,profile:barrier,attack:effectiveAttack(p,this)};
  const gain=Math.max(0,p.shield-before);this.buildStats.shieldGranted+=gain;
  if(gain)this.float(p.x,p.y-35,'SHIELD +'+Number(gain.toFixed(2)),'#71D6DA');

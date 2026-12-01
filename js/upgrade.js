@@ -26,7 +26,7 @@ function rewardInfo(item,p){const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,
  if(item.id==='dash')return {effect:'0.2秒間、高速で移動',detail:'敵から離れる・果物を取りに行くときに。ダッシュ単体には無敵効果なし。',use:controlLabel('dash')+' · 再使用 1.4秒',note:'この挑戦中のみ有効'};
  if(item.id==='invDash')return {effect:'ダッシュ中は被ダメージ無効',detail:'敵や攻撃をすり抜けて回避できる。通常移動中は無敵にならない。',use:controlLabel('dash')+' · ダッシュの派生',note:'この挑戦中のみ有効'};
  if(item.id==='charge')return {effect:'射撃操作と武器性能が変化',detail:'スイカ・モモ・カボチャ：0.8秒長押し→離すと威力2.5倍。ミカン：執着追尾弾1発（1命中14・最大3回命中）。どちらも種2個。短押しは通常弾。イチゴ：確定会心弾。ココナッツ：要塞弾・盾25。',cost:'ブドウ：長押し連射。通常は種1個で2発、0.3秒で種1個につき3発・最大5体貫通。',use:controlLabel('shoot')+' · ブドウ以外は自動連射なし',note:'この挑戦中のみ有効'};
- const lv=p.shieldLevels,extra={rateLv:`${p.critRateLv*10} → ${(p.critRateLv+1)*10}pt（会心率加算）`,powerLv:`${200+p.critPowerLv*50} → ${250+p.critPowerLv*50}%（基本倍率）`,fortify:`${40+lv.fortify*20} → ${60+lv.fortify*20}%（最大HP比）`,shell:`${100+lv.shell*30} → ${130+lv.shell*30}%（付与量）`,duration:`${10+lv.duration*3} → ${13+lv.duration*3}秒`};return {effect:extra[item.id]??item.desc,detail:extra[item.id]?item.desc:undefined,note:'この挑戦中のみ有効'};}
+ const rate=Math.round(critRateBonus(p)*100),power=Math.round((BUILD_TUNING.multiplier+critPowerBonus(p))*100),cap=Math.round(shieldCapRatio(p)*100),gain=Math.round(shieldGainFactor(p)*100),duration=shieldSeconds(p),extra={rateLv:`${rate} → ${rate+10}pt（会心率加算）`,powerLv:`${power} → ${power+50}%（基本倍率）`,fortify:`${cap} → ${cap+20}%（最大HP比）`,shell:`${gain} → ${gain+30}%（付与量）`,duration:`${duration} → ${duration+3}秒`};return {effect:extra[item.id]??item.desc,detail:extra[item.id]?item.desc:undefined,note:'この挑戦中のみ有効'};}
 class UpgradeSession {
  constructor(player,combat){this.player=player;this.combat=combat;this.reward=null;this.generate();}
  generate(previous=[]){const p=this.player;const pick=(pool,n)=>{const fresh=pool.filter(r=>!previous.includes(r));const first=distinct(fresh,n,p);return [...first,...distinct(pool.filter(r=>!first.includes(r)),n-first.length,p)];};const stats=UPGRADES.filter(r=>!r.available||r.available(p));const special=SPECIALS.filter(r=>r.available(p));const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);const intro=this.combat.wave===0&&p.foodIds.includes(4)?special.filter(r=>citrus.includes(r.id)):[];const specials=intro.length?[...pick(intro,1)]:[];specials.push(...pick(special.filter(r=>!specials.includes(r)),2-specials.length));this.rewards=[...pick(stats,2),specials[0]??null,specials[1]??null,RECOVERY];this.info=this.rewards.map(r=>r?rewardInfo(r,p):null);}
@@ -43,7 +43,12 @@ const PERMANENT=Object.freeze([
  {id:'heal',name:'栄養吸収',desc:'食材回復量',amount:10,unit:'%',price:350,apply:(p,n)=>p.healRate+=.10*n},
  {id:'ammo',name:'種の収穫',desc:'食材の獲得弾数',amount:1,unit:'',price:400,apply:(p,n)=>p.ammoBonus+=n},
  {id:'food',name:'豊作',desc:'食材出現頻度',amount:10,unit:'%',price:500,apply:(p,n)=>p.foodRate+=.10*n},
- {id:'fire',name:'速射',desc:'発射速度',amount:5,unit:'%',price:400,apply:(p,n)=>p.fireRate+=.05*n}
+ {id:'fire',name:'速射',desc:'発射速度',amount:5,unit:'%',price:400,apply:(p,n)=>p.fireRate+=.05*n},
+ {id:'critRate',name:'急所狙い',desc:'会心率加算',amount:2,unit:'pt',price:400,apply:(p,n)=>p.permanentBuild.rate=2*n},
+ {id:'critPower',name:'会心の一撃',desc:'会心倍率加算',amount:10,unit:'pt',price:450,apply:(p,n)=>p.permanentBuild.power=10*n},
+ {id:'shieldCap',name:'堅牢',desc:'シールド上限',amount:5,unit:'pt',price:350,apply:(p,n)=>p.permanentBuild.cap=5*n},
+ {id:'shieldGain',name:'強化外殻',desc:'シールド付与量',amount:10,unit:'%',price:400,apply:(p,n)=>p.permanentBuild.gain=10*n},
+ {id:'shieldDuration',name:'持続障壁',desc:'シールド持続時間',amount:1,unit:'秒',price:300,apply:(p,n)=>p.permanentBuild.duration=n}
 ]);
 class PermanentShop {
  constructor(){this.key='mogumogu-bullet-profile-v1';this.backupKey=this.key+'-backup';this.gold=0;this.unlockedStage=1;this.loadout=[...DEFAULT_LOADOUT];this.levels=Object.fromEntries(PERMANENT.map(x=>[x.id,0]));this.persist=true;this.savedAt=null;this.settings=null;this.loadNote='未保存';this.protect=false;this.settingsProvider=null;

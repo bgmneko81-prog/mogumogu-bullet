@@ -1,6 +1,12 @@
 'use strict';
 const BUILD_TUNING=Object.freeze({baseRate:.05,berryRate:.30,multiplier:2,grapeNormal:2,grapeCharge:3,cocoDamage:25,cocoChargeDamage:60,cocoShield:10,cocoChargeShield:25,shieldCap:.40,shieldDuration:10,mineCap:4,mineLife:15,mineRadius:90,fortifyStep:20,shellStep:30,durationStep:3,overflowPct:50,defensePct:20,standPct:30,standTime:5,regenWait:5,regenAmount:2,reflectPct:50,emergencyPct:30,emergencyDelay:30,critShieldAmount:2,critShieldDelay:1});
 
+// Permanent additions stack additively with wave rewards. Rate is capped at impact.
+const critRateBonus=p=>p.critRateLv*.1+p.permanentBuild.rate/100;
+const critPowerBonus=p=>p.critPowerLv*.5+p.permanentBuild.power/100;
+const shieldCapRatio=p=>BUILD_TUNING.shieldCap+(p.shieldLevels.fortify*BUILD_TUNING.fortifyStep+p.permanentBuild.cap)/100;
+const shieldGainFactor=p=>1+(p.shieldLevels.shell*BUILD_TUNING.shellStep+p.permanentBuild.gain)/100;
+const shieldSeconds=p=>BUILD_TUNING.shieldDuration+p.shieldLevels.duration*BUILD_TUNING.durationStep+p.permanentBuild.duration;
 const BASE_STATS = [
  {id:'attack',group:'combat',name:'攻撃力強化',desc:'攻撃力 +20%（初期値基準）',price:75,apply:p=>p.attack+=.2},
  {id:'fire',group:'combat',name:'速射',desc:'発射速度 +20%（初期値基準）',price:75,apply:p=>p.fireRate+=.2},
