@@ -57,8 +57,8 @@ Combat.prototype.updateDevices=function(dt,p){
   if(d.mode==='flight'){
    const oy=d.y;d.vy+=900*dt;d.x=Math.max(15,Math.min(CONFIG.width-15,d.x+d.vx*dt));d.y+=d.vy*dt;
    if(d.y<70){d.y=70;d.vy=Math.max(0,d.vy);}
-   let land=CONFIG.ground-10;for(const platform of this.layout.platforms)if(d.x>=platform.x&&d.x<=platform.x+platform.w&&oy<=platform.y-10&&d.y>=platform.y-10&&platform.y-10<land)land=platform.y-10;
-   if(d.vy>=0&&d.y>=land){d.y=land;d.mode='armed';d.timer=0;this.float(d.x,d.y-20,'設置完了',d.w.color);}continue;
+   let land=CONFIG.ground-10,landPlatform=null;for(const platform of this.layout.platforms)if(d.x>=platform.x&&d.x<=platform.x+platform.w&&oy<=(platform.prevY??platform.y)-10&&d.y>=platform.y-10&&platform.y-10<land){land=platform.y-10;landPlatform=platform;}
+   if(d.vy>=0&&d.y>=land){d.y=land;d.platform=landPlatform;d.mode='armed';d.timer=0;this.float(d.x,d.y-20,'設置完了',d.w.color);}continue;
   }
   d.life-=dt;if(d.life<=0)continue;
   if(d.w.deploy==='seek'){
