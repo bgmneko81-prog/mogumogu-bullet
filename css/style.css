@@ -197,3 +197,7 @@ body{background:radial-gradient(ellipse at 50% 0,#25384b 0,#101722 60%);min-heig
 .shop-categories{display:grid;grid-template-columns:1fr 1fr;gap:5px}.shop-category{background:#192637;border:1px solid #486076;border-radius:5px;padding:4px 6px;font-size:11px;font-weight:700;line-height:1.25;color:#bbcad9}.shop-category.active{color:#71d6da;border-color:#71d6da;background:#253e4b}.shop-category.selected{outline:2px solid #ffd28a;outline-offset:-2px}.game.in-shop #upgradePanel .shop-skill-column .shop-grid .upgrade-card{min-height:96px}.shop-skill-column{gap:4px}@media(max-height:780px){.shop-category{padding:3px 5px}.game.in-shop #upgradePanel .shop-skill-column .shop-grid .upgrade-card{min-height:92px}.game.in-shop #upgradePanel .shop-skill-column .shop-reset-row{margin-top:1px}}
 
 @media(min-width:901px){.game.in-shop #upgradePanel .shop-grid.shop-special-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.game.in-shop #upgradePanel .shop-special-grid .upgrade-card{grid-column:span 2}.game.in-shop #upgradePanel .shop-special-grid .upgrade-card:nth-child(-n+2){grid-column:span 3}}
+
+/* STEP 17.3: five stage cards on desktop, wrap on narrow screens. */
+.stage-art-5{background:linear-gradient(160deg,#554465,#242339);border-color:#8470a0}.stage-art-5 .stage-boss-mark{color:#d8c6fa}
+@media(min-width:1100px){.game.in-stage .stage-select-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.game.in-stage #upgradePanel .stage-option{min-width:0}.game.in-stage #upgradePanel .stage-option b{font-size:14px}}
