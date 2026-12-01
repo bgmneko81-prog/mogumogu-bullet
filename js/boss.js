@@ -95,7 +95,7 @@ class WingBoss {
 }
 
 // Stage 3: stationary artillery boss. Each danger area is shown before damage.
-const ROCK_BOSS=Object.freeze({name:'岩殻の砲獣（仮）',hp:1600,w:132,h:108,damage:42,gold:220,clearGold:120,foodRespawn:6.5,phaseAt:.5});
+const ROCK_BOSS=Object.freeze({name:'岩殻の砲獣（仮）',hp:2000,w:132,h:108,damage:48,gold:220,clearGold:120,foodRespawn:6.5,phaseAt:.5});
 const ROCK_ATTACKS=Object.freeze({mortar:'迫撃砲',beam:'水平砲撃',wall:'弾幕の壁'});
 const ROCK_RANGES=Object.freeze({1:Object.freeze({mortar:140,beam:85,gap:165,wall:44}),2:Object.freeze({mortar:155,beam:115,gap:150,wall:48})});
 class RockBoss {
@@ -104,9 +104,9 @@ class RockBoss {
   const y=p.y+CONFIG.player.height/2;this.beamY=y;this.beamX=p.x;if(this.attack==='beam'){this.beamAxis=this.nextBeamVertical?'vertical':'horizontal';this.nextBeamVertical=!this.nextBeamVertical;}this.gapY=y>490?565:420;this.secondGapY=this.gapY===565?420:565;
   if(this.attack==='mortar'){const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));this.zones.push({x:clamp(p.x,0,CONFIG.width),y:clamp(y,80,CONFIG.ground),r:ROCK_RANGES[this.phase].mortar,delay:.5,launch:0,hit:false});}
  }
- finishAttack(p){this.attack=null;this.zones=[];const shouldMove=this.phase===2||this.pattern%2===0;if(!shouldMove){this.state='rest';this.timer=.45;return;}const positions=[220,640,1060],x=this.body.x;const choices=positions.filter(v=>Math.abs(v-x)>100&&Math.abs(v-x)<=430);this.moveFrom=x;this.moveTo=choices.sort((a,b)=>Math.abs(b-p.x)-Math.abs(a-p.x))[0]??640;this.moveDuration=this.phase===1?.72:.58;this.timer=this.moveDuration;this.state='move';}
+ finishAttack(p){this.attack=null;this.zones=[];const shouldMove=this.phase===2||this.pattern%2===0;if(!shouldMove){this.state='rest';this.timer=.35;return;}const positions=[220,640,1060],x=this.body.x;const choices=positions.filter(v=>Math.abs(v-x)>100&&Math.abs(v-x)<=430);this.moveFrom=x;this.moveTo=choices.sort((a,b)=>Math.abs(b-p.x)-Math.abs(a-p.x))[0]??640;this.moveDuration=this.phase===1?.65:.50;this.timer=this.moveDuration;this.state='move';}
  beamRect(){const size=ROCK_RANGES[this.phase].beam;return this.beamAxis==='vertical'?[this.beamX-size/2,0,size,CONFIG.ground]:[0,this.beamY-size/2,CONFIG.width,size];}
- wall(gapY){this.walls.push({x:CONFIG.width+24,gapY,gap:ROCK_RANGES[this.phase].gap,w:ROCK_RANGES[this.phase].wall,speed:this.phase===1?390:500,hit:false});}
+ wall(gapY){this.walls.push({x:CONFIG.width+24,gapY,gap:ROCK_RANGES[this.phase].gap,w:ROCK_RANGES[this.phase].wall,speed:this.phase===1?430:550,hit:false});}
  overlapsRect(p,x,y,w,h){return p.x+CONFIG.player.width/2>x&&p.x-CONFIG.player.width/2<x+w&&p.y+CONFIG.player.height>y&&p.y<y+h;}
  overlapsCircle(p,z){const x=Math.max(p.x-CONFIG.player.width/2,Math.min(z.x,p.x+CONFIG.player.width/2));const y=Math.max(p.y,Math.min(z.y,p.y+CONFIG.player.height));return (x-z.x)**2+(y-z.y)**2<z.r*z.r;}
  update(dt,p,c,say){const e=this.body;if(e.hp<=0)return;e.hit=Math.max(0,e.hit-dt);this.flash=Math.max(0,this.flash-dt);
@@ -117,12 +117,12 @@ class RockBoss {
   else if(this.state==='warn'&&this.timer<=0){this.state='attack';this.elapsed=0;this.timer=this.attack==='mortar'?(this.phase===1?.82:1.77):this.attack==='beam'?.42:this.phase===1?3.45:3.90;if(this.attack==='wall')this.wall(this.gapY);}
   if(this.state==='attack'){
    this.elapsed+=dt;
-   if(this.attack==='mortar'){for(const z of this.zones){if(!z.hit&&this.elapsed>=z.delay){z.hit=true;if(this.overlapsCircle(p,z))c.hurt(p,this.phase===1?40:49,say,this.body);}}if(this.phase===2&&!this.mortarRetargeted&&this.zones[0]?.hit){this.mortarRetargeted=true;this.zones.push({x:p.x,y:Math.max(80,Math.min(CONFIG.ground,p.y+CONFIG.player.height/2)),r:ROCK_RANGES[2].mortar,launch:this.elapsed,delay:this.elapsed+.90,hit:false});}}
-   else if(this.attack==='beam'){if(this.overlapsRect(p,...this.beamRect()))c.hurt(p,this.phase===1?34:42,say,this.body);}
+   if(this.attack==='mortar'){for(const z of this.zones){if(!z.hit&&this.elapsed>=z.delay){z.hit=true;if(this.overlapsCircle(p,z))c.hurt(p,this.phase===1?45:55,say,this.body);}}if(this.phase===2&&!this.mortarRetargeted&&this.zones[0]?.hit){this.mortarRetargeted=true;this.zones.push({x:p.x,y:Math.max(80,Math.min(CONFIG.ground,p.y+CONFIG.player.height/2)),r:ROCK_RANGES[2].mortar,launch:this.elapsed,delay:this.elapsed+.90,hit:false});}}
+   else if(this.attack==='beam'){if(this.overlapsRect(p,...this.beamRect()))c.hurt(p,this.phase===1?38:47,say,this.body);}
    else if(this.attack==='wall'&&this.phase===2&&!this.wallSecond&&this.elapsed>=1.2){this.wallSecond=true;this.wall(this.secondGapY);}
    if(this.timer<=0){if(this.attack==='beam'&&this.phase===2&&!this.secondBeam){this.secondBeam=true;this.beamAxis=this.beamAxis==='vertical'?'horizontal':'vertical';this.beamX=p.x;this.beamY=p.y+CONFIG.player.height/2;this.state='warn';this.timer=.82;this.elapsed=0;}else this.finishAttack(p);}
   }
-  for(const w of this.walls){w.x-=w.speed*dt;const top=w.gapY-w.gap/2,bottom=w.gapY+w.gap/2;const hit=this.overlapsRect(p,w.x-w.w/2,80,w.w,Math.max(0,top-80))||this.overlapsRect(p,w.x-w.w/2,bottom,w.w,Math.max(0,CONFIG.ground-bottom));if(hit&&!w.hit&&c.hurt(p,this.phase===1?31:38,say,this.body))w.hit=true;}
+  for(const w of this.walls){w.x-=w.speed*dt;const top=w.gapY-w.gap/2,bottom=w.gapY+w.gap/2;const hit=this.overlapsRect(p,w.x-w.w/2,80,w.w,Math.max(0,top-80))||this.overlapsRect(p,w.x-w.w/2,bottom,w.w,Math.max(0,CONFIG.ground-bottom));if(hit&&!w.hit&&c.hurt(p,this.phase===1?35:43,say,this.body))w.hit=true;}
   this.walls=this.walls.filter(w=>w.x+w.w/2>0);
  }
  drawCircle(ctx,z,active){const age=this.elapsed-z.delay;if(active&&age>.32)return;const burst=active&&age>=0;ctx.save();ctx.lineWidth=burst?5:3;ctx.strokeStyle=burst?'#FFF1C5':'#FFB85E';ctx.fillStyle=burst?'#FF874C99':'#FFAA5529';ctx.setLineDash(burst?[]:[9,6]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(z.x-12,z.y);ctx.lineTo(z.x+12,z.y);ctx.moveTo(z.x,z.y-12);ctx.lineTo(z.x,z.y+12);ctx.stroke();if(burst){ctx.fillStyle='#FFE1A3';ctx.beginPath();ctx.arc(z.x,z.y,z.r*(.2+.55*Math.min(1,age/.32)),0,Math.PI*2);ctx.fill();}else if(active){const t=Math.max(0,Math.min(1,(this.elapsed-(z.launch||0))/(z.delay-(z.launch||0)))),x=this.body.x+(z.x-this.body.x)*t,y=this.body.y+34+(z.y-this.body.y-34)*t-190*Math.sin(Math.PI*t);ctx.fillStyle='#FFF1C5';ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();}ctx.restore();}
