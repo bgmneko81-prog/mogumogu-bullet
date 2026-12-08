@@ -9,12 +9,12 @@ Combat.prototype.addShield=function(p,amount,barrier=null){
  p.shieldTime=shieldSeconds(p);
  if(barrier)p.retaliation={time:10,profile:barrier,attack:effectiveAttack(p,this)};
  const gain=Math.max(0,p.shield-before);this.buildStats.shieldGranted+=gain;
- if(gain)this.float(p.x,p.y-35,'SHIELD +'+Number(gain.toFixed(2)),'#71D6DA');
+ if(gain){this.addSupplyFX("grant",p);GameAudio.se(17);this.float(p.x,p.y-35,'SHIELD +'+Number(gain.toFixed(2)),'#71D6DA');}
 };
 Combat.prototype.tickShield=function(p,dt){
  if(p.skills.has("regenShield")&&this.totalTime-p.lastHurt>=BUILD_TUNING.regenWait){p.regenClock+=dt;if(p.regenClock>=1){p.regenClock-=1;this.addShield(p,BUILD_TUNING.regenAmount);}}else p.regenClock=0;
  if(p.retaliation){p.retaliation.time-=dt;if(p.retaliation.time<=0)p.retaliation=null;}
- if(p.shieldTime>0){p.shieldTime=Math.max(0,p.shieldTime-dt);if(!p.shieldTime){p.shield=0;p.retaliation=null;}}
+ if(p.shieldTime>0){p.shieldTime=Math.max(0,p.shieldTime-dt);if(!p.shieldTime){if(p.shield>0)this.addSupplyFX("expire",p);p.shield=0;p.retaliation=null;}}
 };
 Combat.prototype.breakShield=function(p){
  const ret=p.retaliation;p.shield=0;p.shieldTime=0;p.retaliation=null;
@@ -32,11 +32,13 @@ Combat.prototype.deployCoconut=function(p,w,base,source){
  else this.devices=this.devices.filter(d=>d.w.id!==w.id);
  const x=Math.max(15,Math.min(CONFIG.width-15,p.x+Math.cos(base)*25));
  const y=Math.max(70,Math.min(CONFIG.ground-10,p.y+23+Math.sin(base)*20));
+ this.muzzleFX(x,y,base,w.color,source,!!w.charged||source===COMBO_SOURCE);
  this.devices.push({x,y,vx:Math.cos(base)*430,vy:Math.sin(base)*320-(Math.abs(Math.cos(base))>.5?220:0),w,source,attack:effectiveAttack(p,this),life:w.life,mode:'flight',timer:0,shots:0});
  this.buildStats.deploys++;
 };
 Combat.prototype.deviceProfile=function(d,guaranteed=false){return {source:d.source,pair:d.w.pair??null,critRate:d.w.pair?d.w.pair.reduce((sum,i)=>sum+(i===5?BUILD_TUNING.berryRate:BUILD_TUNING.baseRate),0)/2:BUILD_TUNING.baseRate,critMultiplier:BUILD_TUNING.multiplier,guaranteed,reflection:0,critBounce:0,critAge:0,initialLife:1,life:1,color:d.w.color};};
 Combat.prototype.deviceBlast=function(d,damage,radius,guaranteed=false){
+ GameAudio.se(20);
  this.blasts.push({x:d.x,y:d.y,r:radius,life:.25});const profile=this.deviceProfile(d,guaranteed);
  for(const e of this.enemies){if(e.hp<=0||rectDistance(e,d.x,d.y)>radius)continue;const {actual}=this.impact(e,damage*d.attack,profile);if(actual>0)e.hit=.13;}
 };
@@ -45,6 +47,7 @@ Combat.prototype.deviceShot=function(d,angle,props){
  // Emit with the original attack multiplier; place exactly at the device, not the player.
  this.emit({x:d.x,y:d.y-23,attack:d.attack},w,angle,1,COMBO_SOURCE);
  for(const b of this.bullets.slice(n)){b.x=d.x;b.y=Math.max(65,Math.min(CONFIG.ground-b.r-1,d.y-10));}
+ this.muzzleFX(d.x,Math.max(65,Math.min(CONFIG.ground-w.radius-1,d.y-10)),angle,w.color,COMBO_SOURCE);
  this.buildStats.deviceShots++;
 };
 Combat.prototype.detonateDevice=function(d){

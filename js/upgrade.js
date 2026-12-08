@@ -19,7 +19,7 @@ const SKILL_HINTS=Object.freeze({
 });
 const RECIPE_HINTS=Object.freeze({sg:'敵が一列に並んだときや集団戦に。',sp:'近距離で複数の弾を当てたいときに。',sk:'地面や壁で反射させて広い範囲を攻撃。',gp:'重装型や一列に並んだ敵に。',gk:'反射する弾で継続的に攻撃。',pk:'敵が密集した場所を狙うと効果的。',so:'広がる弾が近くの敵へ曲がる。',go:'時間差の追尾連射。動く敵に。',po:'遠距離の硬い敵に。',ko:'地形で反射しながら敵を追う。'});
 function recipeInfo(r){const n=r.burst??r.spread?.length??1;const effect=r.deploy?r.desc:r.pair.includes(5)?`${n}発 × ${r.damage} ダメージ ／ ${r.desc}`:r.id==='pk'?`直撃 ${r.damage} ／ 周囲 ${r.blastDamage} ダメージ`: `${n}発 × ${r.damage} ダメージ${r.maxHits?' ／ 各弾 最大'+r.maxHits+'体命中':''}${r.bounces?' ／ 各弾 最大'+r.bounces+'回反射':''}${r.homing?' ／ 追尾':''}`;return {effect,detail:RECIPE_HINTS[r.id],cost:'消費する種：'+r.pair.map((i,j)=>FOODS[i].name+' '+r.cost[j]+'個').join(' ＋ '),use:`${controlLabel("combo")} で発射 · 再使用 ${r.cooldown}秒`,note:'威力は攻撃力100%時。'};}
-function rewardInfo(item,p){const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,b)=>a+' → '+b;const stat={attack:()=>arrow(pct(p.attack),pct(p.attack+.2)),fire:()=>arrow(pct(p.fireRate),pct(p.fireRate+.2)),capacity:()=>arrow(p.capacity,p.capacity+5)+' 容量',ammo:()=>arrow('+'+p.ammoBonus,'+'+(p.ammoBonus+2))+' 個 / 食材',heal:()=>arrow(pct(p.healRate),pct(p.healRate+.25)),food:()=>arrow(pct(p.foodRate),pct(p.foodRate+.2)),hp:()=>arrow(p.maxHP,p.maxHP+20)+' 最大HP',move:()=>arrow(pct(p.moveRate),pct(p.moveRate+.15))};if(stat[item.id])return {effect:stat[item.id](),detail:SKILL_HINTS[item.id],note:'この挑戦中のみ有効'};
+function rewardInfo(item,p){if(!item)return {};if(item.endless)return {effect:item.info(p),detail:item.desc,note:'エンドレス限定・繰り返し取得可能'};const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,b)=>a+' → '+b;const stat={attack:()=>arrow(pct(p.attack),pct(p.attack+.2)),fire:()=>arrow(pct(p.fireRate),pct(p.fireRate+.2)),capacity:()=>arrow(p.capacity,p.capacity+5)+' 容量',ammo:()=>arrow('+'+p.ammoBonus,'+'+(p.ammoBonus+2))+' 個 / 食材',heal:()=>arrow(pct(p.healRate),pct(p.healRate+.25)),food:()=>arrow(pct(p.foodRate),pct(p.foodRate+.2)),hp:()=>arrow(p.maxHP,p.maxHP+20)+' 最大HP',move:()=>arrow(pct(p.moveRate),pct(p.moveRate+.15))};if(stat[item.id])return {effect:stat[item.id](),detail:SKILL_HINTS[item.id],note:'この挑戦中のみ有効'};
  const r=RECIPES.find(r=>r.id===item.id);if(r)return {...recipeInfo(r),note:'獲得後、合成弾装備から選択。威力は攻撃力100%時。'};
  if(item.id==='restore'){const amount=Math.min(p.maxHP-p.hp,Math.ceil(p.maxHP*.3));return {effect:`HP +${amount} ／ ${p.hp} → ${p.hp+amount}`,detail:'最大HPの30%を回復（最大HPまで）。',note:amount===0?'現在はHP満タンです。':'即時回復・能力値は増えません。'};}
  if(item.id==='double')return {effect:'空中でさらに1回ジャンプ',detail:'高い足場への移動や敵の回避に。着地で再使用可能。',use:'空中で '+controlLabel('jump'),note:'この挑戦中のみ有効'};
@@ -27,10 +27,36 @@ function rewardInfo(item,p){const pct=(n)=>Math.round(n*100)+'%';const arrow=(a,
  if(item.id==='invDash')return {effect:'ダッシュ中は被ダメージ無効',detail:'敵や攻撃をすり抜けて回避できる。通常移動中は無敵にならない。',use:controlLabel('dash')+' · ダッシュの派生',note:'この挑戦中のみ有効'};
  if(item.id==='charge')return {effect:'射撃操作と武器性能が変化',detail:'スイカ・モモ・カボチャ：0.8秒長押し→離すと威力2.5倍。ミカン：執着追尾弾1発（1命中14・最大3回命中）。どちらも種2個。短押しは通常弾。イチゴ：確定会心弾。ココナッツ：要塞弾・盾25。',cost:'ブドウ：長押し連射。通常は種1個で2発、0.3秒で種1個につき3発・最大5体貫通。',use:controlLabel('shoot')+' · ブドウ以外は自動連射なし',note:'この挑戦中のみ有効'};
  const rate=Math.round(critRateBonus(p)*100),power=Math.round((BUILD_TUNING.multiplier+critPowerBonus(p))*100),cap=Math.round(shieldCapRatio(p)*100),gain=Math.round(shieldGainFactor(p)*100),duration=shieldSeconds(p),extra={rateLv:`${rate} → ${rate+10}pt（会心率加算）`,powerLv:`${power} → ${power+50}%（基本倍率）`,fortify:`${cap} → ${cap+20}%（最大HP比）`,shell:`${gain} → ${gain+30}%（付与量）`,duration:`${duration} → ${duration+3}秒`};return {effect:extra[item.id]??item.desc,detail:extra[item.id]?item.desc:undefined,note:'この挑戦中のみ有効'};}
+// STEP20.4: repeatable, run-only growth for long endless runs.
+const endlessAdd=(value,rate,min)=>Math.max(min,Math.ceil(value*rate));
+const ENDLESS_GROWTH=Object.freeze([
+ {id:'endAttack',endless:true,name:'限界突破・攻撃',desc:'現在の攻撃力 +12%',info:p=>`${Math.round(p.attack*100)}% → ${Math.round(p.attack*1.12*100)}%`,apply:p=>{p.attack*=1.12;}},
+ {id:'endHP',endless:true,name:'限界突破・生命',desc:'最大HPの12%増加（最低20）・増加分を回復',info:p=>`${p.maxHP} → ${p.maxHP+endlessAdd(p.maxHP,.12,20)} 最大HP`,apply:p=>{const n=endlessAdd(p.maxHP,.12,20);p.maxHP+=n;p.hp+=n;}},
+ {id:'endBag',endless:true,name:'限界突破・頬袋',desc:'現在の容量 +15%（最低5）',info:p=>`${p.capacity} → ${p.capacity+endlessAdd(p.capacity,.15,5)} 容量`,apply:p=>{p.capacity+=endlessAdd(p.capacity,.15,5);}},
+ {id:'endHarvest',endless:true,name:'限界突破・収穫',desc:'食材の獲得弾数ボーナス +3・回復倍率 +10%',info:p=>`種 +${p.ammoBonus} → +${p.ammoBonus+3} ／ 回復 ${Math.round(p.healRate*100)}% → ${Math.round(p.healRate*1.1*100)}%`,apply:p=>{p.ammoBonus+=3;p.healRate*=1.1;}},
+ {id:'endCrit',endless:true,name:'限界突破・会心',desc:'会心倍率を現在値の約15%以上強化（最低50pt）',available:p=>p.foodIds.includes(5),info:p=>{const v=BUILD_TUNING.multiplier+critPowerBonus(p);return `${Math.round(v*100)}% → ${Math.round((v+Math.max(1,Math.ceil(v*.15/.5))*.5)*100)}%`;},apply:p=>{p.critPowerLv+=Math.max(1,Math.ceil((BUILD_TUNING.multiplier+critPowerBonus(p))*.15/.5));}},
+ {id:'endShield',endless:true,name:'限界突破・防壁',desc:'盾上限 +20pt・付与量を現在値の約15%以上強化（最低30pt）',available:hasShieldSource,info:p=>{const v=shieldGainFactor(p);return `上限 ${Math.round(shieldCapRatio(p)*100)}% → ${Math.round(shieldCapRatio(p)*100)+20}% ／ 付与 ${Math.round(v*100)}% → ${Math.round((v+Math.max(1,Math.ceil(v*.15/.3))*.3)*100)}%`;},apply:p=>{p.shieldLevels.fortify++;p.shieldLevels.shell+=Math.max(1,Math.ceil(shieldGainFactor(p)*.15/.3));}}
+]);
 class UpgradeSession {
  constructor(player,combat){this.player=player;this.combat=combat;this.reward=null;this.generate();}
- generate(previous=[]){const p=this.player;const pick=(pool,n)=>{const fresh=pool.filter(r=>!previous.includes(r));const first=distinct(fresh,n,p);return [...first,...distinct(pool.filter(r=>!first.includes(r)),n-first.length,p)];};const stats=UPGRADES.filter(r=>!r.available||r.available(p));const special=SPECIALS.filter(r=>r.available(p));const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);const intro=this.combat.wave===0&&p.foodIds.includes(4)?special.filter(r=>citrus.includes(r.id)):[];const specials=intro.length?[...pick(intro,1)]:[];specials.push(...pick(special.filter(r=>!specials.includes(r)),2-specials.length));this.rewards=[...pick(stats,2),specials[0]??null,specials[1]??null,RECOVERY];this.info=this.rewards.map(r=>r?rewardInfo(r,p):null);}
+ generate(previous=[]){if(this.combat.endless)return this.generateEndless(previous);const p=this.player;const pick=(pool,n)=>{const fresh=pool.filter(r=>!previous.includes(r));const first=distinct(fresh,n,p);return [...first,...distinct(pool.filter(r=>!first.includes(r)),n-first.length,p)];};const stats=UPGRADES.filter(r=>!r.available||r.available(p));const special=SPECIALS.filter(r=>r.available(p));const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);const intro=this.combat.wave===0&&p.foodIds.includes(4)?special.filter(r=>citrus.includes(r.id)):[];const specials=intro.length?[...pick(intro,1)]:[];specials.push(...pick(special.filter(r=>!specials.includes(r)),2-specials.length));this.rewards=[...pick(stats,2),specials[0]??null,specials[1]??null,RECOVERY];this.info=this.rewards.map(r=>r?rewardInfo(r,p):null);}
 
+ // Two ability slots, two special/growth slots, and fixed recovery.
+ generateEndless(previous=[]){
+  const p=this.player,used=new Set(),out=[];
+  const pick=(pool,n)=>{const available=pool.filter(r=>!used.has(r.id)&&(!r.available||r.available(p)));const fresh=available.filter(r=>!previous.includes(r));const first=distinct(fresh,n,p);const selected=[...first,...distinct(available.filter(r=>!first.includes(r)),n-first.length,p)];selected.forEach(r=>used.add(r.id));return selected;};
+  const stats=UPGRADES.filter(r=>r.id!=='rateLv'||BUILD_TUNING.baseRate+critRateBonus(p)<1);
+  const growth=ENDLESS_GROWTH;
+  const late=this.combat.wave+1>=10,boss=!!this.combat.boss;
+  out.push(...pick(stats,late?1:2));if(late)out.push(...pick(growth,1));
+  const citrus=RECIPES.filter(r=>r.pair.includes(4)).map(r=>r.id);
+  const intro=this.combat.wave===0&&p.foodIds.includes(4)?SPECIALS.filter(r=>citrus.includes(r.id)):[];
+  if(intro.length)out.push(...pick(intro,1));
+  const specialTarget=boss?3:4;
+  if(out.length<specialTarget)out.push(...pick(SPECIALS,specialTarget-out.length));
+  if(out.length<4)out.push(...pick(growth,4-out.length));
+  this.rewards=[...out,RECOVERY];this.info=this.rewards.map(r=>rewardInfo(r,p));
+ }
  reroll(){if(this.reward!==null)return false;this.generate(this.rewards);return true;}
  choose(i){if(this.reward!==null||!this.rewards[i])return false;this.reward=i;this.rewards[i].apply(this.player);return true;}
 }

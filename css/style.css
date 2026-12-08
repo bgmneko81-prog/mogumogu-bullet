@@ -211,3 +211,194 @@ body{background:radial-gradient(ellipse at 50% 0,#25384b 0,#101722 60%);min-heig
 .unlock-details{min-width:0;display:grid;gap:8px}.unlock-type{color:var(--unlock-color);font-size:14px;letter-spacing:.08em;font-weight:800}.unlock-details h3{font-size:clamp(27px,4vw,44px);line-height:1.1;margin:0;color:#f1f5f9}.unlock-details p{font-size:14px;color:#c6d5e4;line-height:1.45;margin:0}.unlock-details p.unlock-type{color:var(--unlock-color)}.unlock-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.unlock-metrics>div{display:grid;gap:2px;padding:8px;background:#101b28;border:1px solid #40546a;border-radius:6px}.unlock-metrics small{color:#aebfd0;font-size:11px}.unlock-metrics b{font-size:24px;color:#f1f5f9;line-height:1.2}.unlock-details .unlock-recipes{color:#c4a7f0;font-size:12px;font-weight:700}.unlock-bottom{display:grid;gap:5px;justify-items:center}.unlock-bottom p{font-size:12px;color:#9bdc9a}.unlock-bottom small{font-size:11px;color:#aebfd0}.unlock-bottom button{background:#34465a;border:2px solid #ffd28a;color:#ffd28a;font-weight:800;font-size:15px;min-width:220px;padding:8px 20px}.unlock-bottom button:disabled{opacity:.55;cursor:default}.res-unlock-note{padding:5px 10px;border-left:3px solid #ffd28a;background:#28394b;color:#ffd28a;font-size:12px;font-weight:800}
 @keyframes unlock-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes unlock-fruit{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}@keyframes unlock-orbit{to{transform:rotate(360deg)}}
 @media(max-height:780px){.unlock-inner{gap:8px}.unlock-content{padding:12px;gap:14px}.unlock-emblem{min-height:165px}.unlock-orbit{width:155px;height:155px}.game #unlockFruit{width:155px;height:155px}.unlock-metrics>div{padding:5px}.unlock-details{gap:5px}}@media(max-width:560px){.weapon-unlock{padding:10px}.unlock-content{grid-template-columns:1fr;gap:5px;padding:10px;text-align:center}.unlock-emblem{min-height:115px}.unlock-orbit{width:106px;height:106px}.game #unlockFruit{width:106px;height:106px}.unlock-details h3{font-size:26px}.unlock-details p{font-size:12px}.unlock-metrics b{font-size:18px}.unlock-bottom button{min-width:180px}.unlock-kicker{font-size:10px}}@media(prefers-reduced-motion:reduce){.unlock-inner,.game #unlockFruit,.unlock-orbit:after{animation:none!important}}
+
+/* STEP 18.2: audio settings overlay */
+.audio-panel{position:absolute;inset:0;z-index:20;display:grid;place-items:center;overflow:auto;background:#101722ed;padding:16px;color:#f1f5f9;text-align:left}
+.audio-panel[hidden]{display:none}
+.audio-inner{width:min(680px,100%);margin:auto;display:grid;gap:10px;background:#1c2939;border:1px solid #40546a;border-radius:12px;padding:clamp(12px,3vw,24px)}
+.audio-inner h2,.audio-inner p{margin:0}.audio-inner h2{font-size:clamp(22px,4vw,32px)}.audio-intro,.audio-help{color:#b8c9db;font-size:12px}
+#audioRows{display:grid;gap:8px}.audio-row{display:grid;grid-template-columns:minmax(100px,1.1fr) 34px minmax(50px,1.7fr) 34px 48px;align-items:center;gap:8px;padding:10px;background:#142131;border:1px solid #40546a;border-radius:6px}
+.audio-row label{display:grid;gap:3px}.audio-row label small{font-size:11px;color:#adc0d2}.audio-row input{width:100%;min-width:0;accent-color:#71d6da}.audio-row output{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:#ffd28a}
+.audio-row button,.audio-actions button{min-width:0;padding:7px;background:#293b50;border:1px solid #637990;border-radius:6px;color:#f1f5f9;font-weight:700}.audio-row.selected,.audio-actions .selected{outline:2px solid #ffd28a;outline-offset:-2px}
+.audio-actions{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px}.audio-actions #audioBack{background:#34465a;color:#ffd28a}#audioNotice{min-height:1.2em;font-size:12px;color:#9bdc9a}
+@media(max-width:560px){.audio-row{grid-template-columns:1fr 30px minmax(45px,1fr) 30px 40px;gap:4px;padding:7px}.audio-row label b{font-size:12px}.audio-row label small{display:none}.audio-actions button{font-size:12px}.audio-inner{gap:7px}.audio-row output{font-size:12px}}
+
+/* STEP 19.4 — compact wave clear header; no interaction or layout animation. */
+.wave-clear-progress[hidden]{display:none!important}
+.game.in-reward .overlay-heading #pauseTitle{color:#9bdc9a}
+.wave-clear-progress{display:flex;align-items:center;justify-content:center;gap:9px;margin:4px auto 0;padding:4px 9px;border:1px solid #4d786b;border-radius:6px;background:#1b3033;color:#9bdc9a;font-size:11px;font-weight:750;max-width:100%;width:fit-content;box-sizing:border-box;flex-wrap:wrap}
+.wave-clear-track{display:flex;align-items:center;gap:3px}
+.wave-clear-track i{width:19px;height:5px;border-radius:2px;background:#405164}
+.wave-clear-track i.done{background:#9bdc9a}
+.wave-clear-next{color:#ffd28a;white-space:nowrap}
+.game.in-reward #waveSummary{border-color:#62765c;color:#f0e3bf}
+@media(max-width:650px){.wave-clear-progress{gap:5px;font-size:10px}.wave-clear-track i{width:12px}}
+
+/* STEP 19.5 — presentation only: no input delay, layout shift or combat fade. */
+@keyframes ui19-enter { from { opacity: .82; } to { opacity: 1; } }
+@keyframes ui19-stage { from { opacity: .82; } to { opacity: 1; } }
+@keyframes ui19-shop { from { opacity: .82; } to { opacity: 1; } }
+@keyframes ui19-reward { from { opacity: .82; } to { opacity: 1; } }
+@keyframes ui19-result { from { opacity: .82; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  #titleHome:not([hidden]) .title-hero,
+  #titleHome:not([hidden]) .title-menu-shell,
+  #titleHelp:not([hidden]), #keyConfig:not([hidden]), #savePanel:not([hidden]),
+  #audioPanel:not([hidden]) .audio-inner,
+  #battlePausePanel:not([hidden]), #practicePanel:not([hidden]) {
+    animation: ui19-enter 180ms ease-out;
+  }
+  .game.in-stage #pause:not([hidden]) :is(.overlay-heading,#upgradePanel) {
+    animation: ui19-stage 160ms ease-out;
+  }
+  .game.in-shop #pause:not([hidden]) :is(.overlay-heading,#upgradePanel) {
+    animation: ui19-shop 160ms ease-out;
+  }
+  .game.in-reward #pause:not([hidden]) :is(.overlay-heading,#upgradePanel) {
+    animation: ui19-reward 140ms ease-out;
+  }
+  .game.in-result #pause:not([hidden]) :is(.overlay-heading,#resultHighlights) {
+    animation: ui19-result 220ms ease-out;
+  }
+  .game button:not(:disabled) {
+    transition: background-color 100ms ease, border-color 100ms ease,
+      box-shadow 100ms ease, color 100ms ease, filter 80ms ease;
+  }
+}
+
+/* STEP20.2 */
+.title-menu-shell .title-menu #titleEndless:not(:disabled){border-color:#ffd28a;color:#ffd28a}.title-menu-shell .title-menu #titleEndless:disabled{opacity:.55;cursor:not-allowed}
+
+/* STEP20.4: endless growth reward, distinct from one-time specials. */
+.upgrade-card.reward-endless {border-color:#D7A85D;background-image:linear-gradient(145deg,rgba(215,168,93,.11),transparent 68%);}
+.upgrade-card.reward-endless .reward-category {color:#FFD28A;}
+.upgrade-card.reward-endless.selected,.upgrade-card.reward-endless:focus-visible {outline:2px solid #FFD28A;outline-offset:2px;}
+
+/* STEP20.5 — local endless records. */
+.ranking-inner{width:min(900px,100%);box-sizing:border-box}
+#rankingBest{color:#ffd28a;font-weight:750;padding:8px;background:#142231;border:1px solid #66583c;border-radius:6px}
+#rankingScroll{max-height: min(38vh,320px);overflow:auto}
+.ranking-table{border-collapse:collapse;width:100%;font-size:clamp(11px,1.3vw,14px);white-space:nowrap;text-align:right}
+.ranking-table th,.ranking-table td{padding:7px 9px;border-bottom:1px solid #40546a;font-variant-numeric:tabular-nums}
+.ranking-table th{position:sticky;top:0;background:#25374b;color:#b8c9db}
+.ranking-table td:first-child,.ranking-table th:first-child{text-align:center}
+.ranking-first{color:#ffd28a;font-weight:bold}
+#rankingEmpty{padding:12px 4px;color:#b8c9db;text-align:center}
+#rankingBack{outline:2px solid #ffd28a;outline-offset:-2px}
+#resultRetry:not([hidden]){border-color:#ffd28a;color:#ffd28a}
+.game.in-result .overlay-actions{flex-wrap:wrap}
+
+/* STEP20.6 — Endless interface, no layout changes to ordinary battles. */
+.title-menu-shell .title-menu #titleEndless:not(:disabled){background:linear-gradient(120deg,#3b3226,#263649);border-color:#ffd28a}
+.title-menu-shell .title-menu #titleEndless .endless-menu-state{font-size:10px;letter-spacing:.08em;color:#ffd28a;opacity:1;white-space:nowrap}
+.title-menu-shell .title-menu #titleEndless:disabled .endless-menu-state{color:#b7c9dc}
+.endless-clear-track .boss-step:not(.done){background:#816e48}
+.endless-clear-track .boss-step.done{background:#ffd28a}
+.endless-best-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:5px 0 9px;text-align:left}
+.endless-best-grid>div{min-width:0;padding:8px 10px;border:1px solid #526478;border-radius:7px;background:#192637;display:grid;gap:4px}
+.endless-best-grid small{font-size:11px;color:#b7c9dc}
+.endless-best-grid strong{color:#ffd28a;font-size:clamp(12px,1.7vw,20px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:550px){.endless-best-grid{gap:4px}.endless-best-grid>div{padding:5px}.endless-best-grid small{font-size:10px}}
+
+/* STEP21.4 — credits dialog. */
+.credits-inner{width:min(760px,100%);box-sizing:border-box;max-height:100%;grid-template-rows:auto auto minmax(0,1fr) auto auto;}
+#creditsScroll{max-height:min(46vh,340px);min-height:0;overflow:auto;padding:8px 12px;background:#142131;border:1px solid #40546a;border-radius:7px;line-height:1.6;overflow-wrap:anywhere;scrollbar-width:thin;}
+#creditsScroll h3{font-size:14px;color:#71d6da;margin:8px 0 5px}#creditsScroll article{padding:8px 0;border-bottom:1px solid #40546a}#creditsScroll article b{color:#f1f5f9}#creditsScroll p,#creditsScroll a{font-size:12px}#creditsScroll a{color:#a4dbe9}#creditsBack{outline:2px solid #ffd28a;outline-offset:-2px;color:#ffd28a}
+@media(max-height:500px){#creditsScroll{max-height:30vh}}
+
+/* v1.0.1 title entrance / focused menu */
+.game.in-title:has(#titleHome:not([hidden])) .title-screen{background:linear-gradient(90deg,#142a4930,#15294f55 50%,#142a4930),url("../assets/images/title-landscape.svg") center/cover no-repeat;padding:16px 20px 42px;justify-content:safe center}
+.game.in-title:has(#titleHome:not([hidden])) .title-screen::before{display:none}
+.game #titleHome:not([hidden]){width:min(100%,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:0;margin:auto}
+.game #titleHome .title-hero{align-items:center;gap:0;text-align:center}
+.game #titleHome .game-logo{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:clamp(25px,5vw,65px);font-weight:950;line-height:1.2;letter-spacing:-.055em;color:#ff8193;text-shadow:0 4px #222f50;paint-order:stroke fill;-webkit-text-stroke:6px #253153;filter:drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff);margin:0}
+.game #titleHome .game-logo span{display:inline}
+.game #titleHome .game-logo .logo-words>span{color:#ffdf58}
+.game #titleHome .game-logo .logo-fruit{font-size:.65em;-webkit-text-stroke:0;text-shadow:none}
+.game #titleHome .title-en{font-size:clamp(10px,1.55vw,17px);font-weight:900;color:white;letter-spacing:.19em;background:#233351;border-radius:20px;padding:2px 16px;margin:5px 0 0}
+.title-splash{width:min(100%,420px);display:grid;justify-items:center;gap:15px;margin:24px auto 38px}
+.title-splash .title-copy{font-size:clamp(14px,2vw,20px);font-weight:800;color:white;text-shadow:0 2px 5px #17213c;margin:0}
+#titlePlay{width:100%;min-height:72px;border:3px solid #fff5c2;border-radius:60px;color:#172844;background:#ffdf53;box-shadow:0 4px 0 #ad7f24,0 0 0 4px #253153,0 6px 24px #17284477;font-size:clamp(25px,4vw,38px);font-weight:950;letter-spacing:.08em}
+#titlePlay:disabled{opacity:.6;cursor:wait}#titlePlay:hover,#titlePlay:focus-visible{background:#fff18c;outline:3px solid white;outline-offset:4px}
+#titleSplash .title-hint,.game #titleHome .title-hint{color:#fff;background:#1c2c4be8;border-radius:20px;padding:3px 12px;margin:0;font-weight:700;font-size:12px}
+.game #titleHome #titleNavigation{width:min(100%,405px);gap:5px;align-items:stretch}
+.game #titleHome .title-section-label{justify-content:center;border:0;color:#fff;text-shadow:0 1px 4px #172844;font-size:12px;padding:0}
+.game #titleHome .title-menu{display:grid;grid-template-columns:1fr;gap:6px;max-width:none;width:100%}
+.game #titleHome .title-menu button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;min-height:42px;padding:5px 16px;text-align:center;background:#223454f5;border:2px solid #e8f4fa;border-radius:35px;color:#fff;box-shadow:0 3px 0 #15264477}
+.game #titleHome .title-menu button .title-button-text{display:block}
+.game #titleHome .title-menu button b{font-size:clamp(16px,2.1vw,21px);font-weight:850;line-height:1.1}
+.game #titleHome .title-menu button small,.game #titleHome .title-menu button>span:not(.title-button-text){display:none}
+.game #titleHome .title-menu #titleEndless:disabled{opacity:.72;background:#33445c;color:#e3e9ef;cursor:not-allowed}
+.game #titleHome .title-menu #titleEndless:disabled::after{content:"LOCKED";font-size:9px;font-weight:800;margin-left:8px}
+.game #titleHome .title-menu button.selected,.game #titleHome .title-menu button:not(:disabled):hover,.game #titleHome .title-menu button:focus-visible{color:#172844;background:#ffdf53;border-color:#fff3bd;outline:2px solid #fff;outline-offset:1px;box-shadow:0 3px 0 #b88a30}
+#titleMenuNote{min-height:21px;line-height:1.4;font-size:12px;color:white;text-shadow:0 1px 3px #000;margin:0;font-weight:700}
+#titleMenuBack{align-self:center;border-radius:22px;border:1px solid #e8f4fa;color:white;background:#223454e8;padding:3px 16px;font-size:12px;font-weight:750}
+#titleMenuBack.selected,#titleMenuBack:hover{color:#172844;background:#ffdf53;outline:2px solid #fff}
+.game.in-title:has(#titleHome:not([hidden])) .title-footer{color:#fff;background:#1c2c4bf0;bottom:0;left:0;right:0;padding:6px 14px;position:absolute;text-shadow:none}
+body:has(.game.in-title.title-splash-active) #openGuide{display:none}
+@media(max-width:650px){.game #titleHome .game-logo{-webkit-text-stroke:3px #253153;gap:3px}.game #titleHome .title-menu button{min-height:36px}.game #titleHome #titleNavigation{gap:4px}.game #titleHome .title-menu{gap:5px}.title-splash{margin:18px auto 26px}.game #titleHome .title-hint{font-size:10px}}
+@media(max-height:680px) and (min-width:651px){.game #titleHome .title-menu button{min-height:36px}.game #titleHome .title-menu{gap:4px}.game #titleHome{gap:7px}.game #titleHome .game-logo{font-size:clamp(30px,4vw,52px)}}
+
+.game #titleHome .game-logo .logo-words{color:#ff8297}
+.game #titleHome .game-logo{-webkit-text-stroke:3px #253153;text-shadow:0 3px 0 #253153,0 5px 8px #172844aa}
+.game #titleHome #titleNavigation{width:min(100%,450px)}
+.game #titleHome .title-menu button:not(.selected):not(:disabled):hover,.game #titleHome .title-menu button:not(.selected):focus-visible{background:#344b70;color:#fff;border-color:#fff;outline:1px solid #fff;box-shadow:0 3px 0 #15264477}
+.game #titleHome .title-menu #titleEndless:disabled::after{content:"STAGE 05クリアで解放";font-size:10px;white-space:normal}
+
+
+/* v1.0.2 — Consistent navigation focus, independent of acquired/active state.
+   No geometry or input changes: existing .selected remains the source of truth. */
+.game {
+  --nav-focus: #ffdf53;
+  --nav-focus-ink: #172844;
+  --nav-focus-surface: #423a24;
+}
+/* Plain controls use the same yellow fill as the main menu. */
+.game button.selected:not(:disabled):not(.upgrade-card):not(#titleHome *),
+.game button:focus-visible:not(:disabled):not(.upgrade-card):not(#titleHome *),
+.game .guide-tabs button.current:not(:disabled) {
+  background: var(--nav-focus) !important;
+  color: var(--nav-focus-ink) !important;
+  border-color: #fff3bd !important;
+  outline: 2px solid #fff !important;
+  outline-offset: -2px !important;
+  box-shadow: inset 0 -3px 0 #b88a30, 0 0 0 1px #142237 !important;
+}
+.game button.selected:not(:disabled):not(.upgrade-card):not(#titleHome *) :is(b,small,span,em,strong),
+.game button:focus-visible:not(:disabled):not(.upgrade-card):not(#titleHome *) :is(b,small,span,em,strong),
+.game .guide-tabs button.current :is(b,small,span,em,strong) {
+  color: var(--nav-focus-ink) !important;
+}
+/* Dense cards retain fruit/category colors and their equipped/acquired labels.
+   An inset yellow frame remains visible in tightly packed or scrolling grids. */
+.game button.upgrade-card.selected:not(:disabled),
+.game button.upgrade-card:focus-visible:not(:disabled) {
+  background: var(--nav-focus-surface) !important;
+  outline: 3px solid var(--nav-focus) !important;
+  outline-offset: -3px !important;
+  box-shadow: inset 0 0 0 5px #fff0ae, inset 0 0 0 7px #302a1d !important;
+  opacity: 1 !important;
+}
+/* A controller-selected volume row is not a selected +/- button. */
+.game .audio-row.selected,
+.game .audio-row:focus-within {
+  background: var(--nav-focus-surface) !important;
+  outline: 3px solid var(--nav-focus) !important;
+  outline-offset: -3px !important;
+  box-shadow: inset 0 0 0 1px #fff3bd !important;
+}
+.game .audio-row.selected label b,
+.game .audio-row.selected output { color: var(--nav-focus) !important; }
+.game .audio-row input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* Mouse hover is a lighter, white outline, not a second yellow selection. */
+@media (hover: hover) {
+  .game button:not(:disabled):not(.selected):not(.current):not(#titleHome *):not(#titlePlay):hover:not(:focus-visible) {
+    outline: 2px solid #e9f2ff !important;
+    outline-offset: -2px !important;
+    border-color: #e9f2ff !important;
+  }
+}
+/* Disabled or input-lock controls keep the original subdued appearance. */
